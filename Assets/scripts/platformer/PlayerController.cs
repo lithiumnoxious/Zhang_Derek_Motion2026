@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -17,7 +18,7 @@ public class PlayerController : MonoBehaviour
     public float apexheight;
 
 
-    public float fallingSpeed;
+    
 
 
     public enum FacingDirection
@@ -31,7 +32,7 @@ public class PlayerController : MonoBehaviour
     {
         rb = GetComponentInChildren<Rigidbody2D>();
         accel = maxspeed / accelTime;
-
+        StartCoroutine(CoyoteTime());
 
         gravity = -3f * apexheight / (apexTime * apexTime);
         initialJumpVelocity = 2 * apexheight / apexTime;
@@ -69,6 +70,7 @@ public class PlayerController : MonoBehaviour
         {
             hasjumped = true;
         }
+        TerminalVelo();
     }
 
     private void FixedUpdate()
@@ -103,15 +105,16 @@ public class PlayerController : MonoBehaviour
         GetFacingDirection();
         IsGrounded();
 
-        TerminalVelo();
+        
 
     }
-
-    void TerminalVelo()
+    public float maxFallingSpeed;
+    void TerminalVelo() //task 2
     {
-        if (rb.linearVelocityY > fallingSpeed)
+        if (rb.linearVelocityY < -maxFallingSpeed) //checks if velo goes over maxfallspeed
         {
-            rb.linearVelocityY = fallingSpeed;
+            //Debug.Log(rb.linearVelocityY); Here to tell me what the linear velo actually is
+            rb.linearVelocityY = -maxFallingSpeed; //this is what locks the following
         }
     }
 
@@ -125,9 +128,10 @@ public class PlayerController : MonoBehaviour
             //newvelocity += playerInput * accel * Time.deltaTime;
         }
 
-        if (hasjumped)
-        {
-            newvelocity.y = initialJumpVelocity;
+        if (hasjumped) //has jump is a bool because the moveupdate is being called in a fixed update
+        {               //Meaning if player pressed space when the fixed update is out of sync then the jump input will be lost
+                        //by having it as a bool, it remember the character needs to jump.
+            newvelocity.y += initialJumpVelocity;
             hasjumped = false;
         }
 
@@ -175,5 +179,13 @@ public class PlayerController : MonoBehaviour
         {
             return FacingDirection.right;
         }
+    }
+
+    IEnumerator CoyoteTime()
+    {
+        yield return new WaitForSeconds(2f);
+
+        // Code runs after 2 seconds
+        Debug.Log("Triggered!");
     }
 }
