@@ -32,7 +32,7 @@ public class PlayerController : MonoBehaviour
     {
         rb = GetComponentInChildren<Rigidbody2D>();
         accel = maxspeed / accelTime;
-        StartCoroutine(CoyoteTime());
+        
 
         gravity = -3f * apexheight / (apexTime * apexTime);
         initialJumpVelocity = 2 * apexheight / apexTime;
@@ -66,7 +66,7 @@ public class PlayerController : MonoBehaviour
             playerinputDirection = 0; //resets player input value
         }
 
-        if (Keyboard.current.spaceKey.wasPressedThisFrame && IsGrounded())
+        if (Keyboard.current.spaceKey.wasPressedThisFrame && coyoteCounter > 0)
         {
             hasjumped = true;
         }
@@ -145,8 +145,14 @@ public class PlayerController : MonoBehaviour
         {
             return true;
         }
+        
+
         return false;
     }
+
+    public float coyoteTime;
+    public float coyoteCounter;
+
     public bool IsGrounded()
     {
         LayerMask mask = LayerMask.GetMask("ground");
@@ -160,10 +166,17 @@ public class PlayerController : MonoBehaviour
         //}
         if (hit.collider != null)
         {
+            coyoteCounter = coyoteTime;
             return true;
         }
         else
         {
+            if (coyoteCounter > 0)
+            {
+                coyoteCounter -= Time.deltaTime;
+            }
+
+
             return false;
         }
     }
@@ -180,12 +193,14 @@ public class PlayerController : MonoBehaviour
             return FacingDirection.right;
         }
     }
+    
 
-    IEnumerator CoyoteTime()
-    {
-        yield return new WaitForSeconds(2f);
-
-        // Code runs after 2 seconds
-        Debug.Log("Triggered!");
-    }
+    //IEnumerator CoyoteTime()
+    //{
+    //    CoyotTime = true;
+    //    yield return new WaitForSeconds(2f);
+    //    // Code runs after 2 seconds
+    //    Debug.Log("CoyoteTime exited!");
+    //    CoyotTime = false;
+    //}
 }
