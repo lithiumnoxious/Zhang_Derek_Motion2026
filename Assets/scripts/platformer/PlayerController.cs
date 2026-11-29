@@ -16,6 +16,10 @@ public class PlayerController : MonoBehaviour
     public float apexTime;
     public float apexheight;
 
+
+    public float fallingSpeed;
+
+
     public enum FacingDirection
     {
         left, right
@@ -98,6 +102,17 @@ public class PlayerController : MonoBehaviour
         MovementUpdate(playerInput);
         GetFacingDirection();
         IsGrounded();
+
+        TerminalVelo();
+
+    }
+
+    void TerminalVelo()
+    {
+        if (rb.linearVelocityY > fallingSpeed)
+        {
+            rb.linearVelocityY = fallingSpeed;
+        }
     }
 
     void MovementUpdate(Vector2 playerInput)

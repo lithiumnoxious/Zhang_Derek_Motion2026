@@ -237,7 +237,7 @@ Transform:
   m_GameObject: {fileID: 874392357}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.64, y: 0.17, z: 0}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1519,28 +1519,28 @@ CompositeCollider2D:
         Y: 15025001
   m_CompositePaths:
     m_Paths:
-    - - {x: -5.250029, y: -5.9975}
-      - {x: -5.250029, y: 4.5025}
-      - {x: -6, y: 4.502471}
-      - {x: -6.0000296, y: -0.7474999}
-      - {x: -9, y: -0.7475292}
-      - {x: -8.99997, y: -1.4975}
-      - {x: -6, y: -1.4975293}
-      - {x: -6.0000296, y: -3.7475}
-      - {x: -12, y: -3.7475293}
-      - {x: -12.00003, y: -5.2475}
-      - {x: -15, y: -5.2474704}
-      - {x: -15.000029, y: -3.7475}
-      - {x: -22.5, y: -3.7474704}
-      - {x: -22.500029, y: 4.5025}
-      - {x: -23.25, y: 4.502471}
-      - {x: -23.249971, y: -5.9975}
-    - - {x: -9.00003, y: 1.5025002}
-      - {x: -9.00003, y: 2.2525}
-      - {x: -11.25, y: 2.2524707}
-      - {x: -11.24997, y: 1.5025002}
+    - - {x: -5.25, y: 4.5025}
+      - {x: -6, y: 4.5025}
+      - {x: -6, y: -0.7474999}
+      - {x: -9, y: -0.7474999}
+      - {x: -9, y: -1.4975}
+      - {x: -6, y: -1.4975}
+      - {x: -6, y: -3.7475}
+      - {x: -12, y: -3.7475}
+      - {x: -12, y: -5.2475}
+      - {x: -15, y: -5.2475}
+      - {x: -15, y: -3.7475}
+      - {x: -22.5, y: -3.7475}
+      - {x: -22.5, y: 4.5025}
+      - {x: -23.25, y: 4.5025}
+      - {x: -23.25, y: -5.9975}
+      - {x: -5.25, y: -5.9975}
+    - - {x: -9, y: 2.2525}
+      - {x: -11.25, y: 2.2525}
+      - {x: -11.25, y: 1.5025002}
+      - {x: -9, y: 1.5025002}
   m_VertexDistance: 0.0005
-  m_OffsetDistance: 0.00005
+  m_OffsetDistance: 0
   m_UseDelaunayMesh: 0
   m_CompositeGameObject: {fileID: 1054579204}
 --- !u!50 &1054579210
@@ -1715,8 +1715,8 @@ MonoBehaviour:
   accel: 0
   playerinputDirection: 0
   hasjumped: 0
-  apexTime: 1
-  apexheight: 4.5
+  apexTime: 2
+  apexheight: 5
 --- !u!4 &1433354315
 Transform:
   m_ObjectHideFlags: 0
