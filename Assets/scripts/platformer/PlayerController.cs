@@ -145,8 +145,6 @@ public class PlayerController : MonoBehaviour
         {
             return true;
         }
-        
-
         return false;
     }
 
@@ -160,18 +158,16 @@ public class PlayerController : MonoBehaviour
         //ray that shoots down for 0.9f until it hits the ground mask
         //mask is here because it will hit player collider otherwise.
 
-        //if (hit.collider != null) //here to tell me if the ground was hit or not
-        //{
-        //    Debug.Log("Hit");
-        //}
         if (hit.collider != null)
         {
-            coyoteCounter = coyoteTime;
+            //Debug.Log("Hit");
+
+            coyoteCounter = coyoteTime; // resets the counter
             return true;
         }
         else
         {
-            if (coyoteCounter > 0)
+            if (coyoteCounter > 0) //when not hiting  a collider the timer will drop down to 0
             {
                 coyoteCounter -= Time.deltaTime;
             }
@@ -193,8 +189,7 @@ public class PlayerController : MonoBehaviour
             return FacingDirection.right;
         }
     }
-    
-
+   
     //IEnumerator CoyoteTime()
     //{
     //    CoyotTime = true;
