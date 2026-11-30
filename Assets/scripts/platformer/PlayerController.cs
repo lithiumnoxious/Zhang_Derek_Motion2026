@@ -8,6 +8,8 @@ public class PlayerController : MonoBehaviour
     public int maxspeed;
     public float accelTime;
     public float accel;
+    float decel;
+
     public float playerinputDirection;
 
     public bool hasjumped;
@@ -18,7 +20,7 @@ public class PlayerController : MonoBehaviour
     public float apexheight;
 
 
-    
+
 
 
     public enum FacingDirection
@@ -26,13 +28,20 @@ public class PlayerController : MonoBehaviour
         left, right
     }
 
+    enum movestate
+    {
+        idle, move, walk, jump
+    }
+    //movestate Currentmovestate = movestate.idle;
+    bool isdashing;
 
     // Start is called before the first frame update
     void Start()
     {
         rb = GetComponentInChildren<Rigidbody2D>();
         accel = maxspeed / accelTime;
-        
+        decel = maxspeed / accelTime;
+
 
         gravity = -3f * apexheight / (apexTime * apexTime);
         initialJumpVelocity = 2 * apexheight / apexTime;
@@ -41,19 +50,9 @@ public class PlayerController : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        //The input from the player needs to be determined and then passed in the to the MovementUpdate which should
-        //manage the actual movement of the character.
-
-        //Vector2 playerInput = new Vector2();
         if (Keyboard.current.leftArrowKey.isPressed)
         {
-            //playerInput.x += 1f; //was here before the jumping was implemented.
-            //playerinputDirection = playerInput.x; //playerinputDirection was placed here so it does not get overwritten
-
-            //instead of getting player control into fixed update, I just used playerinputdirection instead of player input.
             playerinputDirection = 1;
-            //direction is used to remember where the player is facing.
-            //placed here or else it might get overwritten.
             direction = true;
         }
         else if (Keyboard.current.rightArrowKey.isPressed)
@@ -71,6 +70,15 @@ public class PlayerController : MonoBehaviour
             hasjumped = true;
         }
         TerminalVelo();
+
+        if (Keyboard.current.xKey.wasPressedThisFrame)
+        {
+            isdashing = !isdashing;
+            dashtriggered = true;
+        }
+
+
+
     }
 
     private void FixedUpdate()
@@ -81,63 +89,138 @@ public class PlayerController : MonoBehaviour
         //deceleration
         if (playerInput.x == 0) //if no left or rights are inputed
         {
-            if (newvelocity.x != 0f) //if velo is not 0
+            if (newvelocity.x != 0f)
             {
-                //newvelocity = new Vector2(newvelocity.x * 0.9f, newvelocity.y);
-                //that feels nice but now let's try and use the already established variables
-
-                newvelocity.x *= 1 - accelTime / maxspeed;
-                //cleaner version,                                   
-                //acceltime / maxspeed would equal 0.1, minus 1 equal 0.9, which is a good value for deceleration.
-                //I do feel like this could be skipped and just keep 0.9f, as deceleration should not be changed all to often.
+                newvelocity.x += Mathf.Sign(newvelocity.x) * decel * Time.deltaTime;
             }
             rb.linearVelocity = newvelocity;
         }
-        if (rb.linearVelocity.x > -0.05f && rb.linearVelocity.x < 0.05f)
+        else if (rb.linearVelocity.x > -0.05f && rb.linearVelocity.x < 0.05f)
         {
             newvelocity.x = 0;
             rb.linearVelocity = new Vector2(newvelocity.x, rb.linearVelocity.y);
         }
+
+        if (Mathf.Abs(newvelocity.x) > maxspeed)
+        {
+            newvelocity.x = maxspeed * Mathf.Sign(newvelocity.x);
+        }
+
 
         rb.linearVelocity = newvelocity;
 
         MovementUpdate(playerInput);
         GetFacingDirection();
         IsGrounded();
-
-        
+        //MovementUpdatee(playerInput);
 
     }
+
+
     public float maxFallingSpeed;
-    void TerminalVelo() //task 2
+    void TerminalVelo()
     {
         if (rb.linearVelocityY < -maxFallingSpeed) //checks if velo goes over maxfallspeed
         {
-            //Debug.Log(rb.linearVelocityY); Here to tell me what the linear velo actually is
-            rb.linearVelocityY = -maxFallingSpeed; //this is what locks the following
+            rb.linearVelocityY = -maxFallingSpeed;
         }
     }
+    public bool dashtriggered;
 
     void MovementUpdate(Vector2 playerInput)
     {
         Vector2 newvelocity = rb.linearVelocity;
 
-        if (playerInput.x != 0f) //movement from class
+        newvelocity.y += gravity * Time.fixedDeltaTime;
+
+        if (!isdashing)
         {
-            newvelocity += playerInput.x * Vector2.left * accel * Time.deltaTime;
-            //newvelocity += playerInput * accel * Time.deltaTime;
+            newvelocity = WalkUpdate(playerInput, newvelocity);
+        }
+        if (isdashing)
+        {
+            if (dashtriggered)
+            {
+                    newvelocity.x -= dashspeed * playerinputDirection;
+
+                dashtriggered = false;
+            }
+            timedashing += Time.deltaTime;
+            if (timedashing >= dashduration)
+            {
+                isdashing = false;
+            }
         }
 
+
+        rb.linearVelocity = newvelocity;
+    }
+
+
+
+    //void MovementUpdatee(Vector2 playerInput)
+    //{
+    //    Vector2 currentVelocity = rb.linearVelocity;
+
+    //    //If we are not dashing, then apply input related stuff as normal (for horizontal motion)
+    //    currentVelocity = WalkUpdate(playerInput, currentVelocity);
+
+    //    rb.linearVelocity = currentVelocity;
+    //}
+
+    Vector2 WalkUpdate(Vector2 playerInput, Vector2 newvelocity)
+    {
+        if (playerInput.x != 0)
+        {
+            newvelocity.x -= playerInput.x * accel * Time.deltaTime;
+        }
+        else
+        {
+            //Player is not pressing keys, so we are decelerating
+            float changeInXVelocity = Mathf.Sign(newvelocity.x) * decel * Time.deltaTime;
+
+            //If the change would make the velocity switch directions, then stop
+            if (Mathf.Abs(changeInXVelocity) > Mathf.Abs(newvelocity.x))
+            {
+                newvelocity.x = 0f;
+            }
+            //Else, decelerate as normal
+            else
+            {
+                newvelocity.x -= changeInXVelocity;
+            }
+        }
+
+        if (Mathf.Abs(newvelocity.x) > maxspeed)
+        {
+            newvelocity.x = maxspeed * Mathf.Sign(newvelocity.x);
+
+            //Mathf.Clamp(-maxSpeed, maxSpeed, );
+        }
         if (hasjumped) //has jump is a bool because the moveupdate is being called in a fixed update
-        {               //Meaning if player pressed space when the fixed update is out of sync then the jump input will be lost
-                        //by having it as a bool, it remember the character needs to jump.
+        {
             newvelocity.y += initialJumpVelocity;
             hasjumped = false;
         }
 
-        newvelocity.y += gravity * Time.fixedDeltaTime;
-        rb.linearVelocity = newvelocity;
+        if (isdashing)
+        {
+            Debug.Log("isdashing" + isdashing);
+            isdashing = false;
+        }
+
+        return newvelocity;
     }
+
+    public float dashspeed;
+    public float dashduration;
+    float timedashing;
+
+
+
+    
+    
+
 
     public bool IsWalking()
     {
@@ -147,10 +230,9 @@ public class PlayerController : MonoBehaviour
         }
         return false;
     }
-
     public float coyoteTime;
     public float coyoteCounter;
-
+    public LayerMask misk;
     public bool IsGrounded()
     {
         LayerMask mask = LayerMask.GetMask("ground");
@@ -189,7 +271,7 @@ public class PlayerController : MonoBehaviour
             return FacingDirection.right;
         }
     }
-   
+
     //IEnumerator CoyoteTime()
     //{
     //    CoyotTime = true;
