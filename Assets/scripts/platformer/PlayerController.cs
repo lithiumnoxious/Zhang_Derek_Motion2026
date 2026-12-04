@@ -7,6 +7,8 @@ public class PlayerController : MonoBehaviour
     public Rigidbody2D rb;
     public int maxspeed;
     public float accelTime;
+    public float deccelTime;
+
     public float accel;
     float decel;
 
@@ -27,21 +29,19 @@ public class PlayerController : MonoBehaviour
     {
         left, right
     }
-
     enum movestate
     {
         idle, move, walk, jump
     }
-    //movestate Currentmovestate = movestate.idle;
     bool isdashing;
 
     // Start is called before the first frame update
     void Start()
     {
         rb = GetComponentInChildren<Rigidbody2D>();
-        accel = maxspeed / accelTime;
-        decel = maxspeed / accelTime;
 
+        accel = maxspeed / accelTime;
+        decel = maxspeed / deccelTime;
 
         gravity = -3f * apexheight / (apexTime * apexTime);
         initialJumpVelocity = 2 * apexheight / apexTime;
@@ -125,8 +125,8 @@ public class PlayerController : MonoBehaviour
             rb.linearVelocityY = -maxFallingSpeed;
         }
     }
-    public bool dashtriggered;
 
+    public bool dashtriggered;
     void MovementUpdate(Vector2 playerInput)
     {
         Vector2 newvelocity = rb.linearVelocity;
@@ -151,8 +151,6 @@ public class PlayerController : MonoBehaviour
                 isdashing = false;
             }
         }
-
-
         rb.linearVelocity = newvelocity;
     }
 
@@ -237,13 +235,8 @@ public class PlayerController : MonoBehaviour
     {
         LayerMask mask = LayerMask.GetMask("ground");
         RaycastHit2D hit = Physics2D.Raycast(transform.position, Vector2.down, 0.9f, mask);
-        //ray that shoots down for 0.9f until it hits the ground mask
-        //mask is here because it will hit player collider otherwise.
-
         if (hit.collider != null)
         {
-            //Debug.Log("Hit");
-
             coyoteCounter = coyoteTime; // resets the counter
             return true;
         }
@@ -253,8 +246,6 @@ public class PlayerController : MonoBehaviour
             {
                 coyoteCounter -= Time.deltaTime;
             }
-
-
             return false;
         }
     }
@@ -271,13 +262,4 @@ public class PlayerController : MonoBehaviour
             return FacingDirection.right;
         }
     }
-
-    //IEnumerator CoyoteTime()
-    //{
-    //    CoyotTime = true;
-    //    yield return new WaitForSeconds(2f);
-    //    // Code runs after 2 seconds
-    //    Debug.Log("CoyoteTime exited!");
-    //    CoyotTime = false;
-    //}
 }
