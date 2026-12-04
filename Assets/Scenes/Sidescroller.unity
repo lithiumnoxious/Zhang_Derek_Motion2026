@@ -1712,20 +1712,18 @@ MonoBehaviour:
   rb: {fileID: 0}
   maxspeed: 10
   accelTime: 1
-  accel: 0
+  deccelTime: 1
   playerinputDirection: 0
   hasjumped: 0
   apexTime: 1
   apexheight: 5
+  isCharging: 0
+  ChargeTriggered: 0
+  ChargeSpeed: 10
+  ChargeDuration: 5
   maxFallingSpeed: 15
-  dashtriggered: 0
-  dashspeed: 20
-  dashduration: 2
   coyoteTime: 0.25
   coyoteCounter: 0
-  misk:
-    serializedVersion: 2
-    m_Bits: 8
 --- !u!4 &1433354315
 Transform:
   m_ObjectHideFlags: 0

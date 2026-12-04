@@ -1,4 +1,3 @@
-using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -6,11 +5,8 @@ public class PlayerController : MonoBehaviour
 {
     public Rigidbody2D rb;
     public int maxspeed;
-    public float accelTime;
-    public float deccelTime;
-
-    public float accel;
-    float decel;
+    public float accelTime; float accel;
+    public float deccelTime; float decel;
 
     public float playerinputDirection;
 
@@ -21,10 +17,6 @@ public class PlayerController : MonoBehaviour
     public float apexTime;
     public float apexheight;
 
-
-
-
-
     public enum FacingDirection
     {
         left, right
@@ -33,7 +25,6 @@ public class PlayerController : MonoBehaviour
     {
         idle, move, walk, jump
     }
-    bool isdashing;
 
     // Start is called before the first frame update
     void Start()
@@ -52,12 +43,12 @@ public class PlayerController : MonoBehaviour
     {
         if (Keyboard.current.leftArrowKey.isPressed)
         {
-            playerinputDirection = 1;
+            playerinputDirection = -1;
             direction = true;
         }
         else if (Keyboard.current.rightArrowKey.isPressed)
         {
-            playerinputDirection = -1;
+            playerinputDirection = 1;
             direction = false;
         }
         else
@@ -69,16 +60,11 @@ public class PlayerController : MonoBehaviour
         {
             hasjumped = true;
         }
-        TerminalVelo();
-
         if (Keyboard.current.xKey.wasPressedThisFrame)
         {
-            isdashing = !isdashing;
-            dashtriggered = true;
+            isCharging = !isCharging;
+            ChargeTriggered = true;
         }
-
-
-
     }
 
     private void FixedUpdate()
@@ -86,12 +72,11 @@ public class PlayerController : MonoBehaviour
         Vector2 newvelocity = rb.linearVelocity;
         Vector2 playerInput = new Vector2(playerinputDirection, 0); //using playerinputdirection to move left and right
 
-        //deceleration
         if (playerInput.x == 0) //if no left or rights are inputed
         {
             if (newvelocity.x != 0f)
             {
-                newvelocity.x += Mathf.Sign(newvelocity.x) * decel * Time.deltaTime;
+                newvelocity.x += Mathf.Sign(newvelocity.x) * decel * Time.deltaTime; //deceleration
             }
             rb.linearVelocity = newvelocity;
         }
@@ -100,55 +85,40 @@ public class PlayerController : MonoBehaviour
             newvelocity.x = 0;
             rb.linearVelocity = new Vector2(newvelocity.x, rb.linearVelocity.y);
         }
-
-        if (Mathf.Abs(newvelocity.x) > maxspeed)
+        if (Mathf.Abs(newvelocity.x) > maxspeed) //speedCap
         {
             newvelocity.x = maxspeed * Mathf.Sign(newvelocity.x);
         }
 
+        newvelocity.y += gravity * Time.fixedDeltaTime; //gravity
 
         rb.linearVelocity = newvelocity;
 
-        MovementUpdate(playerInput);
+        //ActionChecks(playerInput);
         GetFacingDirection();
         IsGrounded();
+        TerminalVelo();
         //MovementUpdatee(playerInput);
 
-    }
 
+        //Vector2 newvelocity = rb.linearVelocity;
 
-    public float maxFallingSpeed;
-    void TerminalVelo()
-    {
-        if (rb.linearVelocityY < -maxFallingSpeed) //checks if velo goes over maxfallspeed
+        if (!isCharging)
         {
-            rb.linearVelocityY = -maxFallingSpeed;
+            newvelocity = MovementUpdate(playerInput, newvelocity);
         }
-    }
-
-    public bool dashtriggered;
-    void MovementUpdate(Vector2 playerInput)
-    {
-        Vector2 newvelocity = rb.linearVelocity;
-
-        newvelocity.y += gravity * Time.fixedDeltaTime;
-
-        if (!isdashing)
+        else
         {
-            newvelocity = WalkUpdate(playerInput, newvelocity);
-        }
-        if (isdashing)
-        {
-            if (dashtriggered)
+            if (ChargeTriggered)
             {
-                    newvelocity.x -= dashspeed * playerinputDirection;
-
-                dashtriggered = false;
+                newvelocity.x += ChargeSpeed * playerinputDirection;
+                
+                ChargeTriggered = false;
             }
-            timedashing += Time.deltaTime;
-            if (timedashing >= dashduration)
+            timeCharging += Time.deltaTime;
+            if (timeCharging >= ChargeDuration)
             {
-                isdashing = false;
+                isCharging = false;
             }
         }
         rb.linearVelocity = newvelocity;
@@ -156,21 +126,23 @@ public class PlayerController : MonoBehaviour
 
 
 
-    //void MovementUpdatee(Vector2 playerInput)
-    //{
-    //    Vector2 currentVelocity = rb.linearVelocity;
+    public bool isCharging = false;
+    public bool ChargeTriggered;
+    public float ChargeSpeed;
+    public float ChargeDuration; float timeCharging;
 
-    //    //If we are not dashing, then apply input related stuff as normal (for horizontal motion)
-    //    currentVelocity = WalkUpdate(playerInput, currentVelocity);
+    void ActionChecks(Vector2 playerInput)
+    {
+        
+    }
 
-    //    rb.linearVelocity = currentVelocity;
-    //}
+    
 
-    Vector2 WalkUpdate(Vector2 playerInput, Vector2 newvelocity)
+    Vector2 MovementUpdate(Vector2 playerInput, Vector2 newvelocity)
     {
         if (playerInput.x != 0)
         {
-            newvelocity.x -= playerInput.x * accel * Time.deltaTime;
+            newvelocity.x += playerInput.x * accel * Time.deltaTime;
         }
         else
         {
@@ -188,38 +160,30 @@ public class PlayerController : MonoBehaviour
                 newvelocity.x -= changeInXVelocity;
             }
         }
-
-        if (Mathf.Abs(newvelocity.x) > maxspeed)
-        {
-            newvelocity.x = maxspeed * Mathf.Sign(newvelocity.x);
-
-            //Mathf.Clamp(-maxSpeed, maxSpeed, );
-        }
         if (hasjumped) //has jump is a bool because the moveupdate is being called in a fixed update
         {
             newvelocity.y += initialJumpVelocity;
             hasjumped = false;
         }
 
-        if (isdashing)
+        if (isCharging)
         {
-            Debug.Log("isdashing" + isdashing);
-            isdashing = false;
+            Debug.Log("isdashing" + isCharging);
+            isCharging = false;
         }
 
         return newvelocity;
     }
 
-    public float dashspeed;
-    public float dashduration;
-    float timedashing;
 
-
-
-    
-    
-
-
+    public float maxFallingSpeed;
+    void TerminalVelo()
+    {
+        if (rb.linearVelocityY < -maxFallingSpeed) //checks if velo goes over maxfallspeed
+        {
+            rb.linearVelocityY = -maxFallingSpeed;
+        }
+    }
     public bool IsWalking()
     {
         if (rb.linearVelocity.x != 0)
@@ -228,9 +192,8 @@ public class PlayerController : MonoBehaviour
         }
         return false;
     }
-    public float coyoteTime;
-    public float coyoteCounter;
-    public LayerMask misk;
+
+    public float coyoteTime; public float coyoteCounter;
     public bool IsGrounded()
     {
         LayerMask mask = LayerMask.GetMask("ground");
