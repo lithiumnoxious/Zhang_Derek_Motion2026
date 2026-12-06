@@ -92,16 +92,11 @@ public class PlayerController : MonoBehaviour
 
         newvelocity.y += gravity * Time.fixedDeltaTime; //gravity
 
-        rb.linearVelocity = newvelocity;
+        //rb.linearVelocity = newvelocity;
 
-        //ActionChecks(playerInput);
         GetFacingDirection();
         IsGrounded();
         TerminalVelo();
-        //MovementUpdatee(playerInput);
-
-
-        //Vector2 newvelocity = rb.linearVelocity;
 
         if (!isCharging)
         {
@@ -130,13 +125,6 @@ public class PlayerController : MonoBehaviour
     public bool ChargeTriggered;
     public float ChargeSpeed;
     public float ChargeDuration; float timeCharging;
-
-    void ActionChecks(Vector2 playerInput)
-    {
-        
-    }
-
-    
 
     Vector2 MovementUpdate(Vector2 playerInput, Vector2 newvelocity)
     {
