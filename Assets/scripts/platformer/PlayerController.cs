@@ -32,6 +32,10 @@ public class PlayerController : MonoBehaviour
     public float ChargeSpeed;
     public float ChargeDuration; float timeCharging;
 
+
+    public float jumpHeldTime;
+
+
     // Start is called before the first frame update
     void Start()
     {
@@ -62,13 +66,40 @@ public class PlayerController : MonoBehaviour
             playerinputDirection = 0; //resets player input value
         }
 
-        if (Keyboard.current.spaceKey.wasPressedThisFrame && coyoteCounter > 0)
+        //if (Keyboard.current.spaceKey.wasPressedThisFrame && coyoteCounter > 0)
+        //{
+        //    hasjumped = true;
+        //}
+        if (Keyboard.current.vKey.isPressed)
+        {
+            jumpHeldTime += 2 * Time.deltaTime;
+            Debug.Log(jumpHeldTime + " value");
+        }
+
+        if (Keyboard.current.spaceKey.isPressed && coyoteCounter > 0)
+        {
+            jumpHeldTime += 5 * Time.deltaTime;
+            Debug.Log(jumpHeldTime + " value");
+        }
+        if (Keyboard.current.spaceKey.wasReleasedThisFrame && coyoteCounter > 0)
         {
             hasjumped = true;
         }
+
+        //if (Keyboard.current.spaceKey.isPressed && coyoteCounter > 0)
+        //{
+        //    jumpHeldTime += Time.deltaTime;
+        //    //hasjumped = true;
+        //}
+
+        //if (Keyboard.current.spaceKey.wasReleasedThisFrame) 
+        //{
+        //    hasjumped = true;
+        //}
+
         if (Keyboard.current.xKey.wasPressedThisFrame)
         {
-            isCharging = !isCharging;
+            isCharging = false;
             Debug.Log("isdashing");
             ChargeTriggered = true;
         }
@@ -129,7 +160,7 @@ public class PlayerController : MonoBehaviour
         rb.linearVelocity = newvelocity;
     }
 
-    
+
 
     Vector2 MovementUpdate(Vector2 playerInput, Vector2 newvelocity)
     {
@@ -154,8 +185,9 @@ public class PlayerController : MonoBehaviour
         }
         if (hasjumped) //has jump is a bool because the moveupdate is being called in a fixed update
         {
-            newvelocity.y += initialJumpVelocity;
+            newvelocity.y += initialJumpVelocity + jumpHeldTime;
             hasjumped = false;
+            jumpHeldTime = 0f;
         }
 
         //if (isCharging)
