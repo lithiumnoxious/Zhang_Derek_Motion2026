@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -25,6 +26,11 @@ public class PlayerController : MonoBehaviour
     {
         idle, move, walk, jump
     }
+
+    public bool isCharging = false;
+    public bool ChargeTriggered;
+    public float ChargeSpeed;
+    public float ChargeDuration; float timeCharging;
 
     // Start is called before the first frame update
     void Start()
@@ -63,6 +69,7 @@ public class PlayerController : MonoBehaviour
         if (Keyboard.current.xKey.wasPressedThisFrame)
         {
             isCharging = !isCharging;
+            Debug.Log("isdashing");
             ChargeTriggered = true;
         }
     }
@@ -90,52 +97,49 @@ public class PlayerController : MonoBehaviour
             newvelocity.x = maxspeed * Mathf.Sign(newvelocity.x);
         }
 
-        newvelocity.y += gravity * Time.fixedDeltaTime; //gravity
+        if (ChargeTriggered)
+        {
+            StartCoroutine(charge(newvelocity));
 
-        //rb.linearVelocity = newvelocity;
-
-        GetFacingDirection();
-        IsGrounded();
-        TerminalVelo();
+        }
 
         if (!isCharging)
         {
             newvelocity = MovementUpdate(playerInput, newvelocity);
+            newvelocity.y += gravity * Time.fixedDeltaTime; //gravity
         }
         else
         {
-            if (ChargeTriggered)
-            {
-                newvelocity.x += ChargeSpeed * playerinputDirection;
-                
-                ChargeTriggered = false;
-            }
-            timeCharging += Time.deltaTime;
-            if (timeCharging >= ChargeDuration)
-            {
-                isCharging = false;
-            }
+
+            //if (ChargeTriggered)
+            //{
+            //    ChargeTriggered = false;
+            //}
+            //timeCharging += Time.deltaTime;
+
+            //if (timeCharging >= ChargeDuration)
+            //{
+            //    isCharging = false;
+            //}
         }
+
+        GetFacingDirection();
+        IsGrounded();
+        TerminalVelo();
         rb.linearVelocity = newvelocity;
     }
 
-
-
-    public bool isCharging = false;
-    public bool ChargeTriggered;
-    public float ChargeSpeed;
-    public float ChargeDuration; float timeCharging;
+    
 
     Vector2 MovementUpdate(Vector2 playerInput, Vector2 newvelocity)
     {
         if (playerInput.x != 0)
         {
-            newvelocity.x += playerInput.x * accel * Time.deltaTime;
+            newvelocity.x += playerInput.x * accel * Time.deltaTime; //This allows for player movement
         }
         else
         {
-            //Player is not pressing keys, so we are decelerating
-            float changeInXVelocity = Mathf.Sign(newvelocity.x) * decel * Time.deltaTime;
+            float changeInXVelocity = Mathf.Sign(newvelocity.x) * decel * Time.deltaTime; // this allows for decceleration
 
             //If the change would make the velocity switch directions, then stop
             if (Mathf.Abs(changeInXVelocity) > Mathf.Abs(newvelocity.x))
@@ -154,15 +158,24 @@ public class PlayerController : MonoBehaviour
             hasjumped = false;
         }
 
-        if (isCharging)
-        {
-            Debug.Log("isdashing" + isCharging);
-            isCharging = false;
-        }
+        //if (isCharging)
+        //{
+        //    Debug.Log("isdashing");
+        //    isCharging = false;
+        //}
 
         return newvelocity;
     }
 
+    IEnumerator charge(Vector2 newvelocity)
+    {
+        for (int i = 0; i < ChargeDuration; i++)
+        {
+            newvelocity.x += ChargeSpeed * playerinputDirection;
+        }
+
+        yield return new WaitForSeconds(.1f);
+    }
 
     public float maxFallingSpeed;
     void TerminalVelo()

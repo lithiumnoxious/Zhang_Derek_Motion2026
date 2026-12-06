@@ -1716,7 +1716,7 @@ MonoBehaviour:
   playerinputDirection: 0
   hasjumped: 0
   apexTime: 1
-  apexheight: 5
+  apexheight: 6
   isCharging: 0
   ChargeTriggered: 0
   ChargeSpeed: 10
