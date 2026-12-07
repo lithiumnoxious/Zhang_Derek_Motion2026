@@ -47,19 +47,22 @@ public class PlayerController : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        if (Keyboard.current.leftArrowKey.isPressed)
+        if (!isCharging)
         {
-            playerinputDirection = -1;
-            direction = true;
-        }
-        else if (Keyboard.current.rightArrowKey.isPressed)
-        {
-            playerinputDirection = 1;
-            direction = false;
-        }
-        else
-        {
-            playerinputDirection = 0; //resets player input value
+            if (Keyboard.current.leftArrowKey.isPressed)
+            {
+                playerinputDirection = -1;
+                direction = true;
+            }
+            else if (Keyboard.current.rightArrowKey.isPressed)
+            {
+                playerinputDirection = 1;
+                direction = false;
+            }
+            else
+            {
+                playerinputDirection = 0; //resets player input value
+            }
         }
 
         if (Keyboard.current.spaceKey.wasPressedThisFrame && coyoteCounter > 0)
@@ -157,8 +160,14 @@ public class PlayerController : MonoBehaviour
 
     IEnumerator charge(Vector2 newvelocity)
     {
+        rb.linearVelocity = Vector2.zero;
+        newvelocity = rb.linearVelocity;
+        //newvelocity.x += ChargeSpeed * playerinputDirection;
+
+        ChargeTriggered = false;
         for (int i = 0; i < ChargeDuration; i++)
         {
+
             newvelocity.x += ChargeSpeed * playerinputDirection;
         }
 
