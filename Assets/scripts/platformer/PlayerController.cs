@@ -106,21 +106,7 @@ public class PlayerController : MonoBehaviour
         if (!isCharging)
         {
             newvelocity = MovementUpdate(playerInput, newvelocity);
-            newvelocity.y += gravity * Time.fixedDeltaTime; //gravity
-        }
-        else
-        {
-
-            //if (ChargeTriggered)
-            //{
-            //    ChargeTriggered = false;
-            //}
-            //timeCharging += Time.deltaTime;
-
-            //if (timeCharging >= ChargeDuration)
-            //{
-            //    isCharging = false;
-            //}
+            
         }
 
         GetFacingDirection();
@@ -133,6 +119,8 @@ public class PlayerController : MonoBehaviour
 
     Vector2 MovementUpdate(Vector2 playerInput, Vector2 newvelocity)
     {
+        newvelocity.y += gravity * Time.fixedDeltaTime; //gravity
+
         if (playerInput.x != 0)
         {
             newvelocity.x += playerInput.x * accel * Time.deltaTime; //This allows for player movement
@@ -193,6 +181,8 @@ public class PlayerController : MonoBehaviour
         }
         return false;
     }
+
+    Coroutine coyoteCo;
 
     public float coyoteTime; public float coyoteCounter;
     public bool IsGrounded()
