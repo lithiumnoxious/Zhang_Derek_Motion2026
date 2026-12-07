@@ -131,7 +131,6 @@ public class PlayerController : MonoBehaviour
         if (ChargeTriggered)
         {
             StartCoroutine(charge(newvelocity));
-
         }
 
         if (!isCharging)
