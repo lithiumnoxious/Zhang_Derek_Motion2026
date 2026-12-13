@@ -69,7 +69,7 @@ public class PlayerController : MonoBehaviour
         if (Keyboard.current.xKey.wasPressedThisFrame)
         {
             isCharging = !isCharging;
-            Debug.Log("isdashing");
+            
             ChargeTriggered = true;
         }
     }
