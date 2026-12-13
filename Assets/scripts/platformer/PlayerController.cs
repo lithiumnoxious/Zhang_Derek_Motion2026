@@ -30,7 +30,7 @@ public class PlayerController : MonoBehaviour
     public bool isCharging = false;
     public bool ChargeTriggered;
     public float ChargeSpeed;
-    public float ChargeDuration; float timeCharging;
+    public float ChargeDuration;
 
 
     public float jumpHeldTime;
@@ -92,6 +92,8 @@ public class PlayerController : MonoBehaviour
         if (Keyboard.current.xKey.wasPressedThisFrame)
         {
             //isCharging = true;
+            isDashing = !isDashing;
+            DashTriggered = true;
             isCharging = !isCharging;
             ChargeTriggered = true;
         }
@@ -120,18 +122,19 @@ public class PlayerController : MonoBehaviour
             newvelocity.x = maxspeed * Mathf.Sign(newvelocity.x);
         }
 
-        if (ChargeTriggered)
+        if (ChargeTriggered && DashTriggered)
         {
             newvelocity = Vector2.zero;
             rb.linearVelocity = newvelocity;
-            StartCoroutine(charge(newvelocity,playerinputDirection));
+            //StartCoroutine(charge(newvelocity,playerinputDirection));
+            StartCoroutine(dash(newvelocity, playerinputDirection));
+            DashTriggered = false;
             ChargeTriggered = false;
         }
 
-        if (!isCharging)
+        if (!isCharging && !isDashing)
         {
             newvelocity = MovementUpdate(playerInput, newvelocity);
-
         }
 
         GetFacingDirection();
@@ -176,24 +179,39 @@ public class PlayerController : MonoBehaviour
     IEnumerator charge(Vector2 newvelocity,float direction)
     {
         Debug.Log("charging");
-
+        yield return new WaitForSecondsRealtime(0.01f);
         for (int i = 0; i < ChargeDuration; i++)
         {
-            
             newvelocity.x += ChargeSpeed * direction;
             rb.linearVelocity = newvelocity;
-            yield return new WaitForSecondsRealtime(0.1f);
             if (i == ChargeDuration - 1)
             {
-                
                 isCharging = false;
-                
             }
-            //yield return new WaitForSecondsRealtime(0.1f);
+            yield return new WaitForSecondsRealtime(0.1f);
         }
-        
-
     }
+
+    public bool isDashing = false;
+    public bool DashTriggered;
+    public float DashSpeed;
+    public float DashDuration; 
+    IEnumerator dash(Vector2 newvelocity, float direction)
+    {
+        Debug.Log("dashinging");
+        yield return new WaitForSecondsRealtime(0.01f);
+        for (int i = 0; i < DashDuration; i++)
+        {
+            newvelocity.x += DashSpeed * direction;
+            rb.linearVelocity = newvelocity;
+            if (i == DashDuration - 1)
+            {
+                isDashing = false;
+            }
+            yield return new WaitForSecondsRealtime(0.1f);
+        }
+    }
+
 
     public float maxFallingSpeed;
     void TerminalVelo()
