@@ -69,41 +69,29 @@ public class PlayerController : MonoBehaviour
             }
         }
 
-        //if (Keyboard.current.spaceKey.wasPressedThisFrame && coyoteCounter > 0)
-        //{
-        //    hasjumped = true;
-        //}
-        if (Keyboard.current.vKey.isPressed)
+        if (Keyboard.current.spaceKey.wasPressedThisFrame && coyoteCounter > 0)
+        {
+            hasjumped = true;
+        }
+        if (Keyboard.current.downArrowKey.isPressed)
         {
             jumpHeldTime += 2 * Time.deltaTime;
             Debug.Log(jumpHeldTime + " value");
         }
 
-        if (Keyboard.current.spaceKey.isPressed && coyoteCounter > 0)
-        {
-            jumpHeldTime += 5 * Time.deltaTime;
-            Debug.Log(jumpHeldTime + " value");
-        }
-        if (Keyboard.current.spaceKey.wasReleasedThisFrame && coyoteCounter > 0)
-        {
-            hasjumped = true;
-        }
-
         //if (Keyboard.current.spaceKey.isPressed && coyoteCounter > 0)
         //{
-        //    jumpHeldTime += Time.deltaTime;
-        //    //hasjumped = true;
+        //    jumpHeldTime += 5 * Time.deltaTime;
+        //    Debug.Log(jumpHeldTime + " value");
         //}
-
-        //if (Keyboard.current.spaceKey.wasReleasedThisFrame) 
+        //if (Keyboard.current.spaceKey.wasReleasedThisFrame && coyoteCounter > 0)
         //{
         //    hasjumped = true;
         //}
 
         if (Keyboard.current.xKey.wasPressedThisFrame)
         {
-
-
+            //isCharging = true;
             isCharging = !isCharging;
             ChargeTriggered = true;
         }
@@ -134,13 +122,16 @@ public class PlayerController : MonoBehaviour
 
         if (ChargeTriggered)
         {
-            StartCoroutine(charge(newvelocity));
+            newvelocity = Vector2.zero;
+            rb.linearVelocity = newvelocity;
+            StartCoroutine(charge(newvelocity,playerinputDirection));
+            ChargeTriggered = false;
         }
 
         if (!isCharging)
         {
             newvelocity = MovementUpdate(playerInput, newvelocity);
-            
+
         }
 
         GetFacingDirection();
@@ -154,7 +145,6 @@ public class PlayerController : MonoBehaviour
     Vector2 MovementUpdate(Vector2 playerInput, Vector2 newvelocity)
     {
         newvelocity.y += gravity * Time.fixedDeltaTime; //gravity
-
         if (playerInput.x != 0)
         {
             newvelocity.x += playerInput.x * accel * Time.deltaTime; //This allows for player movement
@@ -180,31 +170,29 @@ public class PlayerController : MonoBehaviour
             hasjumped = false;
             jumpHeldTime = 0f;
         }
-
-        //if (isCharging)
-        //{
-        //    Debug.Log("isdashing");
-        //    isCharging = false;
-        //}
-
         return newvelocity;
     }
 
-    IEnumerator charge(Vector2 newvelocity)
+    IEnumerator charge(Vector2 newvelocity,float direction)
     {
         Debug.Log("charging");
-        rb.linearVelocity = Vector2.zero;
-        newvelocity = rb.linearVelocity;
-        //newvelocity.x += ChargeSpeed * playerinputDirection;
 
-        ChargeTriggered = false;
         for (int i = 0; i < ChargeDuration; i++)
         {
-
-            newvelocity.x += ChargeSpeed * playerinputDirection;
+            
+            newvelocity.x += ChargeSpeed * direction;
+            rb.linearVelocity = newvelocity;
+            yield return new WaitForSecondsRealtime(0.1f);
+            if (i == ChargeDuration - 1)
+            {
+                
+                isCharging = false;
+                
+            }
+            //yield return new WaitForSecondsRealtime(0.1f);
         }
+        
 
-        yield return new WaitForSeconds(.1f);
     }
 
     public float maxFallingSpeed;
@@ -224,7 +212,7 @@ public class PlayerController : MonoBehaviour
         return false;
     }
 
-    Coroutine coyoteCo;
+    //Coroutine coyoteCo;
 
     public float coyoteTime; public float coyoteCounter;
     public bool IsGrounded()
