@@ -70,6 +70,12 @@ public class PlayerController : MonoBehaviour
         {
             isCharging = !isCharging;
             
+
+
+
+
+
+
             ChargeTriggered = true;
         }
     }
