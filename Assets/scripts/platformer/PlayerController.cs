@@ -71,14 +71,9 @@ public class PlayerController : MonoBehaviour
         }
         if (Keyboard.current.xKey.wasPressedThisFrame)
         {
+
+
             isCharging = !isCharging;
-            
-
-
-
-
-
-
             ChargeTriggered = true;
         }
     }
@@ -166,6 +161,7 @@ public class PlayerController : MonoBehaviour
 
     IEnumerator charge(Vector2 newvelocity)
     {
+        Debug.Log("charging");
         rb.linearVelocity = Vector2.zero;
         newvelocity = rb.linearVelocity;
         //newvelocity.x += ChargeSpeed * playerinputDirection;
