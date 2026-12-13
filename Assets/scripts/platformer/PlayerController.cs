@@ -47,19 +47,22 @@ public class PlayerController : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        if (Keyboard.current.leftArrowKey.isPressed)
+        if (!isCharging)
         {
-            playerinputDirection = -1;
-            direction = true;
-        }
-        else if (Keyboard.current.rightArrowKey.isPressed)
-        {
-            playerinputDirection = 1;
-            direction = false;
-        }
-        else
-        {
-            playerinputDirection = 0; //resets player input value
+            if (Keyboard.current.leftArrowKey.isPressed)
+            {
+                playerinputDirection = -1;
+                direction = true;
+            }
+            else if (Keyboard.current.rightArrowKey.isPressed)
+            {
+                playerinputDirection = 1;
+                direction = false;
+            }
+            else
+            {
+                playerinputDirection = 0; //resets player input value
+            }
         }
 
         if (Keyboard.current.spaceKey.wasPressedThisFrame && coyoteCounter > 0)
@@ -112,21 +115,7 @@ public class PlayerController : MonoBehaviour
         if (!isCharging)
         {
             newvelocity = MovementUpdate(playerInput, newvelocity);
-            newvelocity.y += gravity * Time.fixedDeltaTime; //gravity
-        }
-        else
-        {
-
-            //if (ChargeTriggered)
-            //{
-            //    ChargeTriggered = false;
-            //}
-            //timeCharging += Time.deltaTime;
-
-            //if (timeCharging >= ChargeDuration)
-            //{
-            //    isCharging = false;
-            //}
+            
         }
 
         GetFacingDirection();
@@ -139,6 +128,8 @@ public class PlayerController : MonoBehaviour
 
     Vector2 MovementUpdate(Vector2 playerInput, Vector2 newvelocity)
     {
+        newvelocity.y += gravity * Time.fixedDeltaTime; //gravity
+
         if (playerInput.x != 0)
         {
             newvelocity.x += playerInput.x * accel * Time.deltaTime; //This allows for player movement
@@ -175,8 +166,14 @@ public class PlayerController : MonoBehaviour
 
     IEnumerator charge(Vector2 newvelocity)
     {
+        rb.linearVelocity = Vector2.zero;
+        newvelocity = rb.linearVelocity;
+        //newvelocity.x += ChargeSpeed * playerinputDirection;
+
+        ChargeTriggered = false;
         for (int i = 0; i < ChargeDuration; i++)
         {
+
             newvelocity.x += ChargeSpeed * playerinputDirection;
         }
 
@@ -199,6 +196,8 @@ public class PlayerController : MonoBehaviour
         }
         return false;
     }
+
+    Coroutine coyoteCo;
 
     public float coyoteTime; public float coyoteCounter;
     public bool IsGrounded()
