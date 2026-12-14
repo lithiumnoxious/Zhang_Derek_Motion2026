@@ -132,7 +132,7 @@ GameObject:
   - component: {fileID: 79811603}
   - component: {fileID: 79811606}
   m_Layer: 0
-  m_Name: Circle
+  m_Name: WaterWheel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -254,6 +254,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WaterWheel
   rb: {fileID: 0}
+  baseSpeed: 360
 --- !u!1 &519420028
 GameObject:
   m_ObjectHideFlags: 0
@@ -2180,7 +2181,7 @@ GameObject:
   - component: {fileID: 1263613160}
   - component: {fileID: 1263613159}
   m_Layer: 0
-  m_Name: sprite_bomb
+  m_Name: ChargeCooldown
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
