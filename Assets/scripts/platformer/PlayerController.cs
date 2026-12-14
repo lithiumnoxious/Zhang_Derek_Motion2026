@@ -27,20 +27,26 @@ public class PlayerController : MonoBehaviour
         idle, move, walk, jump
     }
 
-    public bool isCharging = false;
-    public bool ChargeTriggered;
-    public float ChargeSpeed;
-    public float ChargeDuration;
+    public bool isCharging = false; 
+    public bool ChargeTriggered; 
+    public float ChargeSpeed; 
+    public int ChargeDuration;
+    public bool chargeReady;
+    public float chargeCooldown;
+    public SpriteRenderer chargeSignifier;
 
+    public bool isDashing = false;
+    public bool DashTriggered;
+    public float DashSpeed;
+    public int DashDuration;
 
     public float jumpHeldTime;
-
 
     // Start is called before the first frame update
     void Start()
     {
         rb = GetComponentInChildren<Rigidbody2D>();
-
+        chargeSignifier.color = Color.white;
         accel = maxspeed / accelTime;
         decel = maxspeed / deccelTime;
 
@@ -89,13 +95,17 @@ public class PlayerController : MonoBehaviour
         //    hasjumped = true;
         //}
 
-        if (Keyboard.current.xKey.wasPressedThisFrame)
+        if (Keyboard.current.xKey.wasPressedThisFrame && chargeReady)
         {
             //isCharging = true;
-            isDashing = !isDashing;
-            DashTriggered = true;
+
             isCharging = !isCharging;
             ChargeTriggered = true;
+        }
+        if (Keyboard.current.zKey.wasPressedThisFrame)
+        {
+            isDashing = !isDashing;
+            DashTriggered = true;
         }
     }
 
@@ -122,20 +132,42 @@ public class PlayerController : MonoBehaviour
             newvelocity.x = maxspeed * Mathf.Sign(newvelocity.x);
         }
 
-        if (ChargeTriggered && DashTriggered)
-        {
-            newvelocity = Vector2.zero;
-            rb.linearVelocity = newvelocity;
-            //StartCoroutine(charge(newvelocity,playerinputDirection));
-            StartCoroutine(dash(newvelocity, playerinputDirection));
-            DashTriggered = false;
-            ChargeTriggered = false;
-        }
-
-        if (!isCharging && !isDashing)
+        if (!isDashing && !isCharging)
         {
             newvelocity = MovementUpdate(playerInput, newvelocity);
         }
+
+        if (ChargeTriggered)
+        {
+            newvelocity = Vector2.zero;
+            rb.linearVelocity = newvelocity;
+            StartCoroutine(charge(newvelocity, playerinputDirection));
+
+            ChargeTriggered = false;
+        }
+        if (DashTriggered)
+        {
+            newvelocity = Vector2.zero;
+            rb.linearVelocity = newvelocity;
+            StartCoroutine(dash(newvelocity, playerinputDirection));
+
+            DashTriggered = false;
+        }
+
+        if (!chargeReady) 
+        {
+            chargeCooldown ++;
+            if (chargeCooldown >= ChargeDuration * 10) 
+            {
+                chargeReady = true;
+                
+            }
+        }
+        else
+        {
+            chargeSignifier.color = Color.white;
+        }
+        
 
         GetFacingDirection();
         IsGrounded();
@@ -176,7 +208,7 @@ public class PlayerController : MonoBehaviour
         return newvelocity;
     }
 
-    IEnumerator charge(Vector2 newvelocity,float direction)
+    IEnumerator charge(Vector2 newvelocity, float direction)
     {
         Debug.Log("charging");
         yield return new WaitForSecondsRealtime(0.01f);
@@ -190,12 +222,14 @@ public class PlayerController : MonoBehaviour
             }
             yield return new WaitForSecondsRealtime(0.1f);
         }
+        Debug.Log("charging ends");
+        chargeReady = false;
+        chargeCooldown = 0f;
+        chargeSignifier.color = Color.black;
+
     }
 
-    public bool isDashing = false;
-    public bool DashTriggered;
-    public float DashSpeed;
-    public float DashDuration; 
+
     IEnumerator dash(Vector2 newvelocity, float direction)
     {
         Debug.Log("dashinging");
