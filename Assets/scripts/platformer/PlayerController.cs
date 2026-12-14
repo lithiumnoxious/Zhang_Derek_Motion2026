@@ -1,6 +1,7 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 public class PlayerController : MonoBehaviour
 {
@@ -27,9 +28,9 @@ public class PlayerController : MonoBehaviour
         idle, move, walk, jump
     }
 
-    public bool isCharging = false; 
-    public bool ChargeTriggered; 
-    public float ChargeSpeed; 
+    public bool isCharging = false;
+    public bool ChargeTriggered;
+    public float ChargeSpeed;
     public int ChargeDuration;
 
     public bool chargeReady;
@@ -42,22 +43,36 @@ public class PlayerController : MonoBehaviour
     public int DashDuration;
 
     public float jumpHeldTime;
+    public float JumpMax;
+    public Slider JumpSlider;
+    static public int wheelspinner;
 
     // Start is called before the first frame update
     void Start()
     {
-        rb = GetComponentInChildren<Rigidbody2D>();
+        if (rb == null)
+        {
+            rb = GetComponentInChildren<Rigidbody2D>();
+        }
+
         chargeSignifier.color = Color.white;
         accel = maxspeed / accelTime;
         decel = maxspeed / deccelTime;
 
         gravity = -3f * apexheight / (apexTime * apexTime);
         initialJumpVelocity = 2 * apexheight / apexTime;
+        JumpSlider.value = 0f;
+        JumpSlider.maxValue = JumpMax;
     }
 
     // Update is called once per frame
     void Update()
     {
+        JumpSlider.value = jumpHeldTime;
+        if (JumpSlider.value < JumpMax)
+        {
+            JumpSlider.maxValue = jumpHeldTime;
+        }
         if (!isCharging)
         {
             if (Keyboard.current.leftArrowKey.isPressed)
@@ -75,21 +90,14 @@ public class PlayerController : MonoBehaviour
                 playerinputDirection = 0; //resets player input value
             }
         }
-
         if (Keyboard.current.spaceKey.wasPressedThisFrame && coyoteCounter > 0)
         {
             hasjumped = true;
         }
-        if (Keyboard.current.downArrowKey.isPressed)
-        {
-            jumpHeldTime += 2 * Time.deltaTime;
-            Debug.Log(jumpHeldTime + " value");
-        }
+
 
         if (Keyboard.current.xKey.wasPressedThisFrame && chargeReady)
         {
-            //isCharging = true;
-
             isCharging = true;
             ChargeTriggered = true;
         }
@@ -102,6 +110,18 @@ public class PlayerController : MonoBehaviour
 
     private void FixedUpdate()
     {
+        if (Keyboard.current.downArrowKey.isPressed && jumpHeldTime < JumpMax)
+        {
+            jumpHeldTime += 2 * Time.deltaTime;
+        }
+        if (Keyboard.current.cKey.isPressed)
+        {
+            wheelspinner++;
+            Debug.Log(wheelspinner + " spin value");
+        }
+
+
+
         Vector2 newvelocity = rb.linearVelocity;
         Vector2 playerInput = new Vector2(playerinputDirection, 0); //using playerinputdirection to move left and right
 
@@ -145,10 +165,10 @@ public class PlayerController : MonoBehaviour
             DashTriggered = false;
         }
 
-        if (!chargeReady) 
+        if (!chargeReady)
         {
-            chargeCooldown ++;
-            if (chargeCooldown >= ChargeDuration * 10) 
+            chargeCooldown++;
+            if (chargeCooldown >= ChargeDuration * 10)
             {
                 chargeReady = true;
             }
@@ -158,7 +178,7 @@ public class PlayerController : MonoBehaviour
         {
             chargeSignifier.color = Color.white;
         }
-        
+
 
         GetFacingDirection();
         IsGrounded();
@@ -178,14 +198,12 @@ public class PlayerController : MonoBehaviour
         else
         {
             float changeInXVelocity = Mathf.Sign(newvelocity.x) * decel * Time.deltaTime; // this allows for decceleration
-
             //If the change would make the velocity switch directions, then stop
             if (Mathf.Abs(changeInXVelocity) > Mathf.Abs(newvelocity.x))
             {
                 newvelocity.x = 0f;
             }
-            //Else, decelerate as normal
-            else
+            else //Else, decelerate as normal
             {
                 newvelocity.x -= changeInXVelocity;
             }
@@ -194,7 +212,7 @@ public class PlayerController : MonoBehaviour
         {
             newvelocity.y += initialJumpVelocity + jumpHeldTime;
             hasjumped = false;
-            jumpHeldTime = 0f;
+            jumpHeldTime = 0;
         }
         return newvelocity;
     }
@@ -250,8 +268,6 @@ public class PlayerController : MonoBehaviour
         return false;
     }
 
-    //Coroutine coyoteCo;
-
     public float coyoteTime; public float coyoteCounter;
     public bool IsGrounded()
     {
@@ -274,8 +290,7 @@ public class PlayerController : MonoBehaviour
 
     public FacingDirection GetFacingDirection()
     {
-        //Direction is used to remember what was the last direction playerinput was going
-        if (direction)
+        if (direction) //Direction is used to remember what was the last direction playerinput was going
         {
             return FacingDirection.left;
         }
