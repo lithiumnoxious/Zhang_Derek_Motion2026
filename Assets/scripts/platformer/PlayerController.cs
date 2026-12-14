@@ -31,6 +31,7 @@ public class PlayerController : MonoBehaviour
     public bool ChargeTriggered; 
     public float ChargeSpeed; 
     public int ChargeDuration;
+
     public bool chargeReady;
     public float chargeCooldown;
     public SpriteRenderer chargeSignifier;
@@ -85,21 +86,11 @@ public class PlayerController : MonoBehaviour
             Debug.Log(jumpHeldTime + " value");
         }
 
-        //if (Keyboard.current.spaceKey.isPressed && coyoteCounter > 0)
-        //{
-        //    jumpHeldTime += 5 * Time.deltaTime;
-        //    Debug.Log(jumpHeldTime + " value");
-        //}
-        //if (Keyboard.current.spaceKey.wasReleasedThisFrame && coyoteCounter > 0)
-        //{
-        //    hasjumped = true;
-        //}
-
         if (Keyboard.current.xKey.wasPressedThisFrame && chargeReady)
         {
             //isCharging = true;
 
-            isCharging = !isCharging;
+            isCharging = true;
             ChargeTriggered = true;
         }
         if (Keyboard.current.zKey.wasPressedThisFrame)
@@ -160,8 +151,8 @@ public class PlayerController : MonoBehaviour
             if (chargeCooldown >= ChargeDuration * 10) 
             {
                 chargeReady = true;
-                
             }
+            chargeSignifier.color = Color.black;
         }
         else
         {
@@ -207,7 +198,6 @@ public class PlayerController : MonoBehaviour
         }
         return newvelocity;
     }
-
     IEnumerator charge(Vector2 newvelocity, float direction)
     {
         Debug.Log("charging");
@@ -225,11 +215,7 @@ public class PlayerController : MonoBehaviour
         Debug.Log("charging ends");
         chargeReady = false;
         chargeCooldown = 0f;
-        chargeSignifier.color = Color.black;
-
     }
-
-
     IEnumerator dash(Vector2 newvelocity, float direction)
     {
         Debug.Log("dashinging");
