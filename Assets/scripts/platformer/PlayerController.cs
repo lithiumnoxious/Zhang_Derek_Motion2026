@@ -51,34 +51,31 @@ public class PlayerController : MonoBehaviour
     void Start()
     {
         if (rb == null)
-        {
+        { //Makes sure the rigidbody of the player is actually in script
             rb = GetComponentInChildren<Rigidbody2D>();
         }
 
-        chargeSignifier.color = Color.white;
-        accel = maxspeed / accelTime;
-        decel = maxspeed / deccelTime;
+        accel = maxspeed / accelTime; //setting up the acceleration
+        decel = maxspeed / deccelTime; //setting up the deceleration
 
-        gravity = -3f * apexheight / (apexTime * apexTime);
-        initialJumpVelocity = 2 * apexheight / apexTime;
-        JumpSlider.value = 0f;
-        JumpSlider.maxValue = JumpMax;
+        gravity = -3f * apexheight / (apexTime * apexTime); //Gravity is setup here, it's heavier than the example
+        initialJumpVelocity = 2 * apexheight / apexTime; //Jump is setup here
+
+        chargeSignifier.color = Color.white; //Make sure the colour is at its default
+
+        JumpSlider.value = 0f; //Make sure the slider value is at 0
+        JumpSlider.maxValue = JumpMax; //Make sure the slider max value is at the assigned max value
     }
 
     // Update is called once per frame
     void Update()
     {
-        JumpSlider.value = jumpHeldTime;
-        if (JumpSlider.value < JumpMax)
-        {
-            JumpSlider.maxValue = jumpHeldTime;
-        }
-        if (!isCharging)
+        if (!isCharging)//while the player is not charging, the player is not able to make additional inputs
         {
             if (Keyboard.current.leftArrowKey.isPressed)
             {
-                playerinputDirection = -1;
-                direction = true;
+                playerinputDirection = -1; //sets the direction player is moving and facing individually.
+                direction = true; //Direction is set separately be so when playerinput is reset the direction stays where it was.
             }
             else if (Keyboard.current.rightArrowKey.isPressed)
             {
@@ -90,17 +87,20 @@ public class PlayerController : MonoBehaviour
                 playerinputDirection = 0; //resets player input value
             }
         }
+
         if (Keyboard.current.spaceKey.wasPressedThisFrame && coyoteCounter > 0)
-        {
+        { //Player can only jump when coyoteCounter is still above 0
             hasjumped = true;
         }
 
-
         if (Keyboard.current.xKey.wasPressedThisFrame && chargeReady)
-        {
+        { //When pressed and when charge is ready, ischarging is true and chargeTrigger is true
             isCharging = true;
             ChargeTriggered = true;
         }
+
+        //Dash is here because it was really simular to the Charge
+        //So I decided to code it in aswell
         if (Keyboard.current.zKey.wasPressedThisFrame)
         {
             isDashing = !isDashing;
@@ -110,17 +110,21 @@ public class PlayerController : MonoBehaviour
 
     private void FixedUpdate()
     {
-        if (Keyboard.current.downArrowKey.isPressed && jumpHeldTime < JumpMax)
+        JumpSlider.value = jumpHeldTime; //the value of the slider changes here.
+        if (JumpSlider.value > JumpMax) //if the slider value is more than it's max value
         {
-            jumpHeldTime += 2 * Time.deltaTime;
+            jumpHeldTime = JumpSlider.maxValue; //the slider value is locked to the max value
         }
+        if (Keyboard.current.downArrowKey.isPressed)
+        {
+            jumpHeldTime += 2 * Time.deltaTime; 
+        }
+
         if (Keyboard.current.cKey.isPressed)
         {
-            wheelspinner++;
-            Debug.Log(wheelspinner + " spin value");
+            wheelspinner++; //wheelspinner is a static variable, so the waterwheel script will spin faster
+            Debug.Log(wheelspinner + " spin value"); //Speaks the value of the waterwheel since it can't be seen in the inspector
         }
-
-
 
         Vector2 newvelocity = rb.linearVelocity;
         Vector2 playerInput = new Vector2(playerinputDirection, 0); //using playerinputdirection to move left and right
@@ -143,50 +147,44 @@ public class PlayerController : MonoBehaviour
             newvelocity.x = maxspeed * Mathf.Sign(newvelocity.x);
         }
 
-        if (!isDashing && !isCharging)
-        {
+        if (!isDashing && !isCharging) //while not Dashing and not Charging
+        {//meaning if either one is true the movementupdate will not be active
             newvelocity = MovementUpdate(playerInput, newvelocity);
         }
 
-        if (ChargeTriggered)
+        if (ChargeTriggered)//when charge is triggered
         {
-            newvelocity = Vector2.zero;
-            rb.linearVelocity = newvelocity;
-            StartCoroutine(charge(newvelocity, playerinputDirection));
-
-            ChargeTriggered = false;
+            StartCoroutine(charge(playerinputDirection));//starts the coroutine
+            //locks in the playerinput so player can not change direction midway through
+            ChargeTriggered = false; //chargetriggered is turned off here, so the coroutine does not trigger again
         }
         if (DashTriggered)
-        {
-            newvelocity = Vector2.zero;
+        { //simular to the chargetriggered, just not as cleaned up
+            newvelocity = Vector2.zero; 
             rb.linearVelocity = newvelocity;
             StartCoroutine(dash(newvelocity, playerinputDirection));
-
             DashTriggered = false;
         }
 
-        if (!chargeReady)
+        if (!chargeReady) //when charging runs out
         {
-            chargeCooldown++;
-            if (chargeCooldown >= ChargeDuration * 10)
-            {
-                chargeReady = true;
+            chargeCooldown++; //cooldown timer goes up
+            if (chargeCooldown >= ChargeDuration * 10)//if chargecooldown hits the charge duration
+            { //Chargeduration * 10 because the cooldown would have been too short otherwise
+                chargeReady = true; //charge is off cooldown
             }
-            chargeSignifier.color = Color.black;
+            chargeSignifier.color = Color.black; //colour changes to show its on cooldown
         }
         else
         {
-            chargeSignifier.color = Color.white;
+            chargeSignifier.color = Color.white; //back to normal when off cooldown
         }
-
 
         GetFacingDirection();
         IsGrounded();
         TerminalVelo();
         rb.linearVelocity = newvelocity;
     }
-
-
 
     Vector2 MovementUpdate(Vector2 playerInput, Vector2 newvelocity)
     {
@@ -210,32 +208,32 @@ public class PlayerController : MonoBehaviour
         }
         if (hasjumped) //has jump is a bool because the moveupdate is being called in a fixed update
         {
-            newvelocity.y += initialJumpVelocity + jumpHeldTime;
-            hasjumped = false;
-            jumpHeldTime = 0;
+            newvelocity.y += initialJumpVelocity + jumpHeldTime; //jump adds the intital velocity + the additional jump value
+            hasjumped = false; //set to false to stop double jumps
+            jumpHeldTime = 0; //resets the jumpvalue
         }
         return newvelocity;
     }
-    IEnumerator charge(Vector2 newvelocity, float direction)
+
+    IEnumerator charge(float direction)
     {
-        Debug.Log("charging");
-        yield return new WaitForSecondsRealtime(0.01f);
-        for (int i = 0; i < ChargeDuration; i++)
+        Debug.Log("charging"); //speaks when coroutine starts
+        yield return new WaitForSecondsRealtime(0.01f); //very short delay before loop starts
+        Vector2 newvelocity = new Vector2(); //basically resets the velcity of the player
+        for (int i = 0; i < ChargeDuration; i++) //until i is over chargeduration
         {
-            newvelocity.x += ChargeSpeed * direction;
-            rb.linearVelocity = newvelocity;
-            if (i == ChargeDuration - 1)
-            {
-                isCharging = false;
-            }
+            newvelocity.x += ChargeSpeed * direction; //player moves in the direction they are facing
+            rb.linearVelocity = newvelocity; 
             yield return new WaitForSecondsRealtime(0.1f);
+            // short delay so the player does not immediately run through the loop
         }
-        Debug.Log("charging ends");
-        chargeReady = false;
-        chargeCooldown = 0f;
+        Debug.Log("charging ends"); // speaks when charge ends
+        isCharging = false; // lets the player move again
+        chargeReady = false; // charge is on cooldown
+        chargeCooldown = 0f; //cooldown is set to 0
     }
     IEnumerator dash(Vector2 newvelocity, float direction)
-    {
+    { //mostly simular to the charge, this was just the first variation
         Debug.Log("dashinging");
         yield return new WaitForSecondsRealtime(0.01f);
         for (int i = 0; i < DashDuration; i++)

@@ -474,7 +474,7 @@ MonoBehaviour:
   m_HandleRect: {fileID: 0}
   m_Direction: 0
   m_MinValue: 0
-  m_MaxValue: 1
+  m_MaxValue: 10
   m_WholeNumbers: 0
   m_Value: 0
   m_OnValueChanged:
@@ -2385,7 +2385,7 @@ MonoBehaviour:
   DashSpeed: 15
   DashDuration: 2
   jumpHeldTime: 0
-  JumpMax: 50
+  JumpMax: 10
   JumpSlider: {fileID: 690008299}
   maxFallingSpeed: 10
   coyoteTime: 0.25
